@@ -1,0 +1,338 @@
+.loginContainer {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.leftPanel {
+  flex: 1;
+  background: #111827;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 80px 60px;
+  color: white;
+}
+
+.decorativeShapes {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  opacity: 0.1;
+}
+
+.circle {
+  position: absolute;
+  border-radius: 50%;
+  background: white;
+}
+
+.circle1 {
+  width: 300px;
+  height: 300px;
+  top: -100px;
+  right: -50px;
+}
+
+.circle2 {
+  width: 200px;
+  height: 200px;
+  bottom: 50px;
+  left: -50px;
+}
+
+.circle3 {
+  width: 150px;
+  height: 150px;
+  top: 40%;
+  right: 10%;
+}
+
+.wave {
+  position: absolute;
+  width: 100px;
+  height: 4px;
+  background: white;
+  border-radius: 2px;
+}
+
+.wave1 {
+  top: 60px;
+  left: 40px;
+}
+
+.wave2 {
+  top: 80px;
+  left: 40px;
+}
+
+.wave3 {
+  top: 100px;
+  left: 40px;
+}
+
+.wave4 {
+  bottom: 60px;
+  right: 100px;
+  transform: rotate(45deg);
+}
+
+.dots {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  top: 60px;
+  right: 80px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  background: white;
+  border-radius: 50%;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 60px;
+  position: relative;
+  z-index: 1;
+}
+
+.logoIcon {
+  width: 50px;
+  height: 50px;
+  background: white;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: #111827;
+  font-weight: bold;
+  padding: 8px;
+}
+
+.logoText {
+  font-size: 18px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.welcomeContent {
+  position: relative;
+  z-index: 1;
+}
+
+.title {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 24px;
+}
+
+.subtitle {
+  font-size: 16px;
+  line-height: 1.6;
+  opacity: 0.9;
+  max-width: 400px;
+}
+
+.rightPanel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background: linear-gradient(to bottom, #f0f4ff 0%, #e0e7ff 100%);
+}
+
+.loginBox {
+  background: white;
+  border-radius: 16px;
+  padding: 50px 40px;
+  width: 100%;
+  max-width: 450px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.formGroup {
+  margin-bottom: 20px;
+}
+
+.label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4a5568;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 15px;
+  transition: all 0.3s;
+  outline: none;
+}
+
+.input:focus {
+  border-color: #111827;
+  box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.1);
+}
+
+.rememberRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 24px 0;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #4a5568;
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.forgotLink {
+  color: #111827;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.forgotLink:hover {
+  color: #374151;
+}
+
+.buttonGroup {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.button {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.loginButton {
+  background: #111827;
+  color: white;
+}
+
+.loginButton:hover {
+  background: #1f2937;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(17, 24, 39, 0.4);
+}
+
+.signupButton {
+  background: white;
+  color: #111827;
+  border: 2px solid #111827;
+}
+
+.signupButton:hover {
+  background: #f7fafc;
+}
+
+.socialLinks {
+  text-align: center;
+}
+
+.followText {
+  font-size: 13px;
+  color: #718096;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+
+.socialIcons {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.socialIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #111827;
+  border: 2px solid #e2e8f0;
+  transition: all 0.3s;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.socialIcon:hover {
+  background: #111827;
+  color: white;
+  border-color: #111827;
+  transform: translateY(-2px);
+}
+
+.error {
+  background: #fee;
+  border: 1px solid #fcc;
+  color: #c33;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+@media (max-width: 968px) {
+  .loginContainer {
+    flex-direction: column;
+  }
+
+  .leftPanel {
+    padding: 40px 30px;
+    min-height: 40vh;
+  }
+
+  .title {
+    font-size: 36px;
+  }
+
+  .rightPanel {
+    padding: 30px 20px;
+  }
+
+  .loginBox {
+    padding: 40px 30px;
+  }
+}
