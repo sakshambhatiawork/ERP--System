@@ -15,6 +15,8 @@ const ProductModal = ({ isOpen, onClose, onSave, product = null }) => {
     manufacturer: '',
     weight: '',
     dimensions: { length: '', width: '', height: '' },
+    isSerialTracked: false,
+    warrantyPeriodMonths: 12,
   });
 
   const [errors, setErrors] = useState({});
@@ -56,6 +58,8 @@ const ProductModal = ({ isOpen, onClose, onSave, product = null }) => {
           width: product.dimensions?.width || '',
           height: product.dimensions?.height || '',
         },
+        isSerialTracked: product.isSerialTracked || false,
+        warrantyPeriodMonths: product.warrantyPeriodMonths || 12,
       });
     } else {
       setFormData({
@@ -71,6 +75,8 @@ const ProductModal = ({ isOpen, onClose, onSave, product = null }) => {
         manufacturer: '',
         weight: '',
         dimensions: { length: '', width: '', height: '' },
+        isSerialTracked: false,
+        warrantyPeriodMonths: 12,
       });
     }
   }, [product]);
@@ -314,6 +320,48 @@ const ProductModal = ({ isOpen, onClose, onSave, product = null }) => {
                   placeholder="0.00"
                 />
               </div>
+            </div>
+
+            {/* Serial Tracking and Warranty */}
+            <div className="border-t pt-4 mt-4">
+              <label className="block text-sm font-medium text-gray-700 mb-3">
+                Serial Number Tracking
+              </label>
+              <div className="flex items-center gap-6 mb-4">
+                <label className="flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="isSerialTracked"
+                    checked={formData.isSerialTracked}
+                    onChange={(e) => setFormData(prev => ({ ...prev, isSerialTracked: e.target.checked }))}
+                    className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                  />
+                  <span className="ml-2 text-sm text-gray-700">
+                    Track items by serial number (for electronics, high-value items)
+                  </span>
+                </label>
+              </div>
+
+              {formData.isSerialTracked && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Warranty Period (months)
+                  </label>
+                  <input
+                    type="number"
+                    name="warrantyPeriodMonths"
+                    value={formData.warrantyPeriodMonths}
+                    onChange={(e) => setFormData(prev => ({ ...prev, warrantyPeriodMonths: parseInt(e.target.value) || 0 }))}
+                    min="0"
+                    max="120"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="12"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    Default warranty period for this product (typically 12-24 months)
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Dimensions */}

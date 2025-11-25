@@ -6,15 +6,21 @@ const SaleModal = ({ isOpen, onClose, onSave, products = [] }) => {
     productId: '',
     productName: '',
     customer: '',
+    customerEmail: '',
+    customerPhone: '',
+    customerAddress: '',
     quantity: 1,
     unitPrice: 0,
     totalAmount: 0,
+    serialNumbers: [], // For serialized products
   });
 
   const [errors, setErrors] = useState({});
   const [searchTerm, setSearchTerm] = useState('');
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [showProductList, setShowProductList] = useState(false);
+  const [availableSerials, setAvailableSerials] = useState([]);
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
   useEffect(() => {
     if (searchTerm) {
@@ -30,16 +36,38 @@ const SaleModal = ({ isOpen, onClose, onSave, products = [] }) => {
     }
   }, [searchTerm, products]);
 
-  const handleProductSelect = (product) => {
+  const handleProductSelect = async (product) => {
+    setSelectedProduct(product);
     setFormData(prev => ({
       ...prev,
       productId: product.id,
       productName: product.name,
       unitPrice: product.price,
-      totalAmount: product.price * prev.quantity
+      totalAmount: product.price * (product.isSerialTracked ? 1 : prev.quantity),
+      quantity: product.isSerialTracked ? 1 : prev.quantity,
+      serialNumbers: [],
     }));
     setSearchTerm(product.name);
     setShowProductList(false);
+
+    // Fetch available serial numbers if product is serial tracked
+    if (product.isSerialTracked) {
+      try {
+        const response = await fetch(`http://localhost:5000/api/serial-numbers/product/${product.id}/available`);
+        const data = await response.json();
+        if (data.success) {
+          setAvailableSerials(data.data || []);
+        } else {
+          setAvailableSerials([]);
+        }
+      } catch (error) {
+        console.error('Error fetching serial numbers:', error);
+        setAvailableSerials([]);
+      }
+    } else {
+      setAvailableSerials([]);
+    }
+
     if (errors.productId) {
       setErrors(prev => ({ ...prev, productId: '' }));
     }
@@ -69,12 +97,25 @@ const SaleModal = ({ isOpen, onClose, onSave, products = [] }) => {
     const newErrors = {};
     if (!formData.productId) newErrors.productId = 'Please select a product';
     if (!formData.customer.trim()) newErrors.customer = 'Customer name is required';
-    if (!formData.quantity || formData.quantity <= 0) newErrors.quantity = 'Valid quantity is required';
     
-    // Check if sufficient stock
-    const selectedProduct = products.find(p => p.id === formData.productId);
-    if (selectedProduct && formData.quantity > selectedProduct.stock) {
-      newErrors.quantity = `Only ${selectedProduct.stock} units available in stock`;
+    const product = products.find(p => p.id === formData.productId);
+    
+    if (product?.isSerialTracked) {
+      // For serialized products, validate serial number selection and customer details
+      if (formData.serialNumbers.length === 0) {
+        newErrors.serialNumbers = 'Please select at least one serial number';
+      }
+      if (!formData.customerEmail.trim()) newErrors.customerEmail = 'Email is required for warranty claims';
+      if (!formData.customerPhone.trim()) newErrors.customerPhone = 'Phone is required for warranty claims';
+    } else {
+      // For non-serialized products, validate quantity
+      if (!formData.quantity || formData.quantity <= 0) {
+        newErrors.quantity = 'Valid quantity is required';
+      }
+      // Check if sufficient stock
+      if (product && formData.quantity > product.stock) {
+        newErrors.quantity = `Only ${product.stock} units available in stock`;
+      }
     }
     
     setErrors(newErrors);
@@ -95,12 +136,18 @@ const SaleModal = ({ isOpen, onClose, onSave, products = [] }) => {
       productId: '',
       productName: '',
       customer: '',
+      customerEmail: '',
+      customerPhone: '',
+      customerAddress: '',
       quantity: 1,
       unitPrice: 0,
       totalAmount: 0,
+      serialNumbers: [],
     });
     setSearchTerm('');
     setErrors({});
+    setAvailableSerials([]);
+    setSelectedProduct(null);
   };
 
   if (!isOpen) return null;
@@ -184,38 +231,166 @@ const SaleModal = ({ isOpen, onClose, onSave, products = [] }) => {
               </div>
             )}
 
-            {/* Customer Name */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Customer Name <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                name="customer"
-                value={formData.customer}
-                onChange={handleChange}
-                className={`w-full px-4 py-2 border ${errors.customer ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500`}
-                placeholder="Enter customer name"
-              />
-              {errors.customer && <p className="text-red-500 text-sm mt-1">{errors.customer}</p>}
+            {/* Customer Information */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Customer Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="customer"
+                  value={formData.customer}
+                  onChange={handleChange}
+                  className={`w-full px-4 py-2 border ${errors.customer ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                  placeholder="Enter customer name"
+                />
+                {errors.customer && <p className="text-red-500 text-sm mt-1">{errors.customer}</p>}
+              </div>
+              
+              {selectedProduct?.isSerialTracked && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Email <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    name="customerEmail"
+                    value={formData.customerEmail}
+                    onChange={handleChange}
+                    className={`w-full px-4 py-2 border ${errors.customerEmail ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                    placeholder="customer@email.com"
+                  />
+                  {errors.customerEmail && <p className="text-red-500 text-sm mt-1">{errors.customerEmail}</p>}
+                </div>
+              )}
             </div>
 
-            {/* Quantity */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Quantity <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="number"
-                name="quantity"
-                value={formData.quantity}
-                onChange={(e) => handleQuantityChange(e.target.value)}
-                min="1"
-                className={`w-full px-4 py-2 border ${errors.quantity ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500`}
-                placeholder="1"
-              />
-              {errors.quantity && <p className="text-red-500 text-sm mt-1">{errors.quantity}</p>}
-            </div>
+            {/* Additional customer fields for serialized products */}
+            {selectedProduct?.isSerialTracked && (
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Phone <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="tel"
+                    name="customerPhone"
+                    value={formData.customerPhone}
+                    onChange={handleChange}
+                    className={`w-full px-4 py-2 border ${errors.customerPhone ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                    placeholder="+1 234 567 8900"
+                  />
+                  {errors.customerPhone && <p className="text-red-500 text-sm mt-1">{errors.customerPhone}</p>}
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Address
+                  </label>
+                  <input
+                    type="text"
+                    name="customerAddress"
+                    value={formData.customerAddress}
+                    onChange={handleChange}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Customer address"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Serial Number Selection (for serialized products) */}
+            {selectedProduct?.isSerialTracked && (
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Select Serial Number <span className="text-red-500">*</span>
+                </label>
+                <div className="space-y-2 max-h-60 overflow-y-auto border border-gray-300 rounded-lg p-3">
+                  {!availableSerials || availableSerials.length === 0 ? (
+                    <p className="text-sm text-gray-500 italic">No serial numbers available for this product</p>
+                  ) : (
+                    availableSerials.map((serial) => (
+                      <label
+                        key={serial._id}
+                        className={`flex items-start p-3 border-2 rounded-lg cursor-pointer transition-all ${
+                          formData.serialNumbers.includes(serial._id)
+                            ? 'border-blue-500 bg-blue-50'
+                            : 'border-gray-200 hover:border-blue-300'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={formData.serialNumbers.includes(serial._id)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setFormData(prev => ({
+                                ...prev,
+                                serialNumbers: [...prev.serialNumbers, serial._id],
+                                quantity: prev.serialNumbers.length + 1,
+                                totalAmount: prev.unitPrice * (prev.serialNumbers.length + 1),
+                              }));
+                            } else {
+                              setFormData(prev => {
+                                const newSerials = prev.serialNumbers.filter(id => id !== serial._id);
+                                return {
+                                  ...prev,
+                                  serialNumbers: newSerials,
+                                  quantity: newSerials.length,
+                                  totalAmount: prev.unitPrice * newSerials.length,
+                                };
+                              });
+                            }
+                            if (errors.serialNumbers) {
+                              setErrors(prev => ({ ...prev, serialNumbers: '' }));
+                            }
+                          }}
+                          className="mt-1 mr-3"
+                        />
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between">
+                            <span className="font-semibold text-gray-800">{serial.serialNumber}</span>
+                            <span className={`px-2 py-1 text-xs rounded-full ${
+                              serial.warrantyStatus === 'active' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                            }`}>
+                              {serial.warrantyStatus}
+                            </span>
+                          </div>
+                          {serial.imei && <p className="text-sm text-gray-600">IMEI: {serial.imei}</p>}
+                          <p className="text-xs text-gray-500">
+                            Warranty: {serial.warrantyDaysRemaining} days remaining
+                          </p>
+                        </div>
+                      </label>
+                    ))
+                  )}
+                </div>
+                {errors.serialNumbers && <p className="text-red-500 text-sm mt-1">{errors.serialNumbers}</p>}
+                {formData.serialNumbers.length > 0 && (
+                  <p className="text-sm text-blue-600 mt-2">
+                    {formData.serialNumbers.length} serial number(s) selected
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Quantity (for non-serialized products) */}
+            {!selectedProduct?.isSerialTracked && formData.productId && (
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Quantity <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="number"
+                  name="quantity"
+                  value={formData.quantity}
+                  onChange={(e) => handleQuantityChange(e.target.value)}
+                  min="1"
+                  className={`w-full px-4 py-2 border ${errors.quantity ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                  placeholder="1"
+                />
+                {errors.quantity && <p className="text-red-500 text-sm mt-1">{errors.quantity}</p>}
+              </div>
+            )}
 
             {/* Total Amount Display */}
             <div className="p-4 bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg">

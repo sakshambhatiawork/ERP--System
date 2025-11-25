@@ -104,19 +104,6 @@ export default function Reports() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
-      {/* Logo and Name - Above Sidebar */}
-      <div className="fixed top-0 left-0 z-20 bg-white px-6 py-6 w-64 flex items-center gap-3">
-        <div className="bg-white p-2.5 rounded-xl">
-          <div className="grid grid-cols-2 gap-1">
-            <div className="w-2 h-2 bg-gray-900 rounded-sm"></div>
-            <div className="w-2 h-2 bg-gray-900 rounded-sm"></div>
-            <div className="w-2 h-2 bg-gray-900 rounded-sm"></div>
-            <div className="w-2 h-2 bg-gray-900 rounded-sm"></div>
-          </div>
-        </div>
-        <h1 className="text-lg font-bold text-gray-900">ERP System</h1>
-      </div>
-
       <Sidebar />
       
       <div className="flex-1 ml-64">

@@ -89,9 +89,13 @@ export default function Sales() {
           items: [{
             product: formData.productId,
             quantity: formData.quantity,
-            priceAtSale: formData.unitPrice
+            priceAtSale: formData.unitPrice,
+            serialNumbers: formData.serialNumbers || []
           }],
           customerName: formData.customer,
+          customerEmail: formData.customerEmail,
+          customerPhone: formData.customerPhone,
+          customerAddress: formData.customerAddress,
           totalAmount: formData.totalAmount,
           paymentMethod: 'Cash',
           status: 'Completed'
@@ -142,19 +146,6 @@ export default function Sales() {
         products={products}
       />
 
-      {/* Logo and Name - Above Sidebar */}
-      <div className="fixed top-0 left-0 z-20 bg-white px-6 py-6 w-64 flex items-center gap-3">
-        <div className="bg-white p-2.5 rounded-xl">
-          <div className="grid grid-cols-2 gap-1">
-            <div className="w-2 h-2 bg-gray-900 rounded-sm"></div>
-            <div className="w-2 h-2 bg-gray-900 rounded-sm"></div>
-            <div className="w-2 h-2 bg-gray-900 rounded-sm"></div>
-            <div className="w-2 h-2 bg-gray-900 rounded-sm"></div>
-          </div>
-        </div>
-        <h1 className="text-lg font-bold text-gray-900">ERP System</h1>
-      </div>
-      
       <div className="flex-1 ml-64">
         {/* Header */}
         <header className="bg-white sticky top-0 z-10" style={{ borderTopRightRadius: '24px' }}>
