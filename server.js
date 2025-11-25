@@ -16,6 +16,11 @@ const notificationRoutes = require('./src/routes/notificationRoutes');
 const locationRoutes = require('./src/routes/locationRoutes');
 const stockMovementRoutes = require('./src/routes/stockMovementRoutes');
 const productLocationRoutes = require('./src/routes/productLocationRoutes');
+const serialNumberRoutes = require('./src/routes/serialNumberRoutes');
+const warrantyRoutes = require('./src/routes/warrantyRoutes');
+const quotationRoutes = require('./src/routes/quotationRoutes');
+const purchaseOrderRoutes = require('./src/routes/purchaseOrderRoutes');
+const supplierRoutes = require('./src/routes/supplierRoutes');
 
 // Initialize express app
 const app = express();
@@ -63,6 +68,11 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/locations', locationRoutes);
 app.use('/api/stock-movements', stockMovementRoutes);
 app.use('/api/product-locations', productLocationRoutes);
+app.use('/api/serial-numbers', serialNumberRoutes);
+app.use('/api/warranty-claims', warrantyRoutes);
+app.use('/api/quotations', quotationRoutes);
+app.use('/api/purchase-orders', purchaseOrderRoutes);
+app.use('/api/suppliers', supplierRoutes);
 
 // Error handling middleware
 app.use(notFound);

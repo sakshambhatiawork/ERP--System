@@ -24,6 +24,10 @@ const saleItemSchema = new mongoose.Schema({
     type: Number,
     required: true,
   },
+  serialNumbers: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'SerialNumber',
+  }],
 });
 
 const saleSchema = new mongoose.Schema(

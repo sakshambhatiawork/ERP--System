@@ -77,6 +77,16 @@ const productSchema = new mongoose.Schema(
       default: 10,
       min: [0, 'Low stock threshold cannot be negative'],
     },
+    isSerialTracked: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    warrantyPeriodMonths: {
+      type: Number,
+      default: 12,
+      min: [0, 'Warranty period cannot be negative'],
+    },
     isActive: {
       type: Boolean,
       default: true,

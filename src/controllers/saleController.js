@@ -1,5 +1,6 @@
 const Sale = require('../models/Sale');
 const Product = require('../models/Product');
+const SerialNumber = require('../models/SerialNumber');
 const mongoose = require('mongoose');
 
 // @desc    Get all sales
@@ -81,7 +82,7 @@ const createSale = async (req, res) => {
   session.startTransaction();
   
   try {
-    const { items, customerName, customerEmail, paymentMethod, notes } = req.body;
+    const { items, customerName, customerEmail, paymentMethod, notes, customerPhone } = req.body;
     
     if (!items || items.length === 0) {
       await session.abortTransaction();
@@ -114,13 +115,54 @@ const createSale = async (req, res) => {
           message: `Product ${product.name} is not active`,
         });
       }
-      
-      if (product.quantity < item.quantity) {
-        await session.abortTransaction();
-        return res.status(400).json({
-          success: false,
-          message: `Insufficient stock for ${product.name}. Available: ${product.quantity}, Requested: ${item.quantity}`,
-        });
+
+      // Handle serial number tracked products
+      if (product.isSerialTracked) {
+        if (!item.serialNumbers || item.serialNumbers.length !== item.quantity) {
+          await session.abortTransaction();
+          return res.status(400).json({
+            success: false,
+            message: `Product ${product.name} requires ${item.quantity} serial number(s)`,
+          });
+        }
+
+        // Validate all serial numbers
+        for (const serialId of item.serialNumbers) {
+          const serial = await SerialNumber.findById(serialId).session(session);
+          
+          if (!serial) {
+            await session.abortTransaction();
+            return res.status(404).json({
+              success: false,
+              message: `Serial number not found`,
+            });
+          }
+
+          if (serial.status !== 'in_stock') {
+            await session.abortTransaction();
+            return res.status(400).json({
+              success: false,
+              message: `Serial number ${serial.serialNumber} is not available (status: ${serial.status})`,
+            });
+          }
+
+          if (serial.product.toString() !== product._id.toString()) {
+            await session.abortTransaction();
+            return res.status(400).json({
+              success: false,
+              message: `Serial number ${serial.serialNumber} does not belong to ${product.name}`,
+            });
+          }
+        }
+      } else {
+        // Non-serialized products - check quantity
+        if (product.quantity < item.quantity) {
+          await session.abortTransaction();
+          return res.status(400).json({
+            success: false,
+            message: `Insufficient stock for ${product.name}. Available: ${product.quantity}, Requested: ${item.quantity}`,
+          });
+        }
       }
       
       // Update product quantity
@@ -135,6 +177,7 @@ const createSale = async (req, res) => {
         quantity: item.quantity,
         priceAtSale: product.price,
         subtotal,
+        serialNumbers: item.serialNumbers || [],
       });
       
       totalAmount += subtotal;
@@ -156,6 +199,28 @@ const createSale = async (req, res) => {
       ],
       { session }
     );
+
+    // Mark serial numbers as sold
+    for (const item of items) {
+      if (item.serialNumbers && item.serialNumbers.length > 0) {
+        for (const serialId of item.serialNumbers) {
+          await SerialNumber.findByIdAndUpdate(
+            serialId,
+            {
+              status: 'sold',
+              saleDate: new Date(),
+              sale: sale[0]._id,
+              customer: {
+                name: customerName,
+                email: customerEmail,
+                phone: customerPhone,
+              },
+            },
+            { session }
+          );
+        }
+      }
+    }
     
     await session.commitTransaction();
     
